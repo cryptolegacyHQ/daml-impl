@@ -1,0 +1,13 @@
+sdk-version: 3.4.10
+name: cryptolegacy-tests
+source: daml
+version: 0.0.1
+dependencies:
+  - daml-prim
+  - daml-stdlib
+  - daml-script
+data-dependencies:
+  - ../cryptolegacy-source/.daml/dist/cryptolegacy-0.0.1.dar
+build-options:
+  - --ghc-option=-Wunused-binds
+  - --ghc-option=-Wunused-matches

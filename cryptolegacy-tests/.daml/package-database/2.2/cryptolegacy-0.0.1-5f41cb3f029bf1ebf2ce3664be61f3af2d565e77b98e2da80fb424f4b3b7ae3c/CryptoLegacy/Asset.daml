@@ -1,0 +1,867 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module CryptoLegacy.Asset (
+        type CryptoLegacy.Asset.AddHeir(CryptoLegacy.Asset.AddHeir,
+                                        newHeir),
+        type CryptoLegacy.Asset.RemoveHeir(CryptoLegacy.Asset.RemoveHeir,
+                                           heirToRemove),
+        type CryptoLegacy.Asset.ArchiveAsset(CryptoLegacy.Asset.ArchiveAsset),
+        type CryptoLegacy.Asset.ContactInfo(CryptoLegacy.Asset.ContactInfo,
+                                            createdAt, emergencyContacts, platform, primaryEmail,
+                                            primaryPhone, updatedAt, user),
+        type CryptoLegacy.Asset.UpdateContacts(CryptoLegacy.Asset.UpdateContacts,
+                                               newEmail, newEmergencyContacts, newPhone),
+        type CryptoLegacy.Asset.ServiceAgreement(CryptoLegacy.Asset.ServiceAgreement,
+                                                 endDate, isActive, platform, startDate,
+                                                 subscriptionTier, user),
+        type CryptoLegacy.Asset.TriggerAssistance(CryptoLegacy.Asset.TriggerAssistance),
+        type CryptoLegacy.Asset.AssistanceRequest(CryptoLegacy.Asset.AssistanceRequest,
+                                                  platform, reason, requestedAt, status, user),
+        type CryptoLegacy.Asset.AssetType(CryptoLegacy.Asset.Wallet,
+                                          CryptoLegacy.Asset.Exchange, CryptoLegacy.Asset.DeFi,
+                                          CryptoLegacy.Asset.PrivateKey, CryptoLegacy.Asset.Other),
+        type CryptoLegacy.Asset.AssetRecord(CryptoLegacy.Asset.AssetRecord,
+                                            assetDetails, assetName, assetType, createdAt, heirs,
+                                            notes, updatedAt, user),
+        type CryptoLegacy.Asset.UpdateAsset(CryptoLegacy.Asset.UpdateAsset,
+                                            newAssetDetails, newNotes),
+        type CryptoLegacy.Asset.UpdateStatus(CryptoLegacy.Asset.UpdateStatus,
+                                             newStatus),
+        type CryptoLegacy.Asset.CancelRequest(CryptoLegacy.Asset.CancelRequest)
+    ) where
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Exception
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Fail
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Interface.AnyView
+    ()
+import CurrentSdk.DA.Internal.LF
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Prelude
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record
+import CurrentSdk.DA.Internal.Template
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions
+    ()
+import CurrentSdk.Data.String
+import Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes
+import CurrentSdk.GHC.Err
+import Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show
+import CurrentSdk.GHC.Types
+data CancelRequest = CancelRequest {}
+data UpdateStatus
+  = UpdateStatus {newStatus :: CurrentSdk.GHC.Types.Text}
+data CurrentSdk.GHC.Types.DamlTemplate => AssistanceRequest
+  = AssistanceRequest {user :: CurrentSdk.DA.Internal.LF.Party,
+                       platform :: CurrentSdk.DA.Internal.LF.Party,
+                       requestedAt :: CurrentSdk.DA.Internal.LF.Time,
+                       reason :: CurrentSdk.GHC.Types.Text,
+                       status :: CurrentSdk.GHC.Types.Text}
+data TriggerAssistance = TriggerAssistance {}
+data CurrentSdk.GHC.Types.DamlTemplate => ServiceAgreement
+  = ServiceAgreement {user :: CurrentSdk.DA.Internal.LF.Party,
+                      platform :: CurrentSdk.DA.Internal.LF.Party,
+                      subscriptionTier :: CurrentSdk.GHC.Types.Text,
+                      startDate :: CurrentSdk.DA.Internal.LF.Time,
+                      endDate :: CurrentSdk.DA.Internal.LF.Time,
+                      isActive :: CurrentSdk.GHC.Types.Bool}
+data UpdateContacts
+  = UpdateContacts {newEmail :: CurrentSdk.GHC.Types.Text,
+                    newPhone :: CurrentSdk.GHC.Types.Text,
+                    newEmergencyContacts :: ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text))}
+data CurrentSdk.GHC.Types.DamlTemplate => ContactInfo
+  = ContactInfo {user :: CurrentSdk.DA.Internal.LF.Party,
+                 platform :: CurrentSdk.DA.Internal.LF.Party,
+                 primaryEmail :: CurrentSdk.GHC.Types.Text,
+                 primaryPhone :: CurrentSdk.GHC.Types.Text,
+                 emergencyContacts :: ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text)),
+                 createdAt :: CurrentSdk.DA.Internal.LF.Time,
+                 updatedAt :: CurrentSdk.DA.Internal.LF.Time}
+data ArchiveAsset = ArchiveAsset {}
+data RemoveHeir
+  = RemoveHeir {heirToRemove :: CurrentSdk.DA.Internal.LF.Party}
+data AddHeir = AddHeir {newHeir :: CurrentSdk.DA.Internal.LF.Party}
+data UpdateAsset
+  = UpdateAsset {newAssetDetails :: CurrentSdk.GHC.Types.Text,
+                 newNotes :: CurrentSdk.GHC.Types.Text}
+data CurrentSdk.GHC.Types.DamlTemplate => AssetRecord
+  = AssetRecord {user :: CurrentSdk.DA.Internal.LF.Party,
+                 heirs :: ([] CurrentSdk.DA.Internal.LF.Party),
+                 assetType :: CryptoLegacy.Asset.AssetType,
+                 assetName :: CurrentSdk.GHC.Types.Text,
+                 assetDetails :: CurrentSdk.GHC.Types.Text,
+                 notes :: CurrentSdk.GHC.Types.Text,
+                 createdAt :: CurrentSdk.DA.Internal.LF.Time,
+                 updatedAt :: CurrentSdk.DA.Internal.LF.Time}
+data AssetType = Wallet | Exchange | DeFi | PrivateKey | Other
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.UpdateStatus) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.UpdateContacts) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.UpdateAsset) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.TriggerAssistance) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.ServiceAgreement) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.RemoveHeir) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.ContactInfo) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.CancelRequest) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.AssistanceRequest) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.AssetType) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.AssetRecord) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.ArchiveAsset) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Asset.AddHeir) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "updatedAt" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "updatedAt" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "subscriptionTier" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "status" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "startDate" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "requestedAt" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "reason" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "primaryPhone" CryptoLegacy.Asset.ContactInfo CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "primaryEmail" CryptoLegacy.Asset.ContactInfo CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "platform" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "platform" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "platform" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "notes" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newStatus" CryptoLegacy.Asset.UpdateStatus CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newPhone" CryptoLegacy.Asset.UpdateContacts CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newNotes" CryptoLegacy.Asset.UpdateAsset CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newHeir" CryptoLegacy.Asset.AddHeir CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newEmergencyContacts" CryptoLegacy.Asset.UpdateContacts ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text)))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newEmail" CryptoLegacy.Asset.UpdateContacts CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "newAssetDetails" CryptoLegacy.Asset.UpdateAsset CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "isActive" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "heirs" CryptoLegacy.Asset.AssetRecord ([] CurrentSdk.DA.Internal.LF.Party))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "heirToRemove" CryptoLegacy.Asset.RemoveHeir CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "endDate" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "emergencyContacts" CryptoLegacy.Asset.ContactInfo ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text)))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "createdAt" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "createdAt" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "assetType" CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.AssetType)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "assetName" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "assetDetails" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Asset.ServiceAgreement) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Asset.ContactInfo) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Asset.AssistanceRequest) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Asset.AssetRecord) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.ServiceAgreement CryptoLegacy.Asset.TriggerAssistance (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.ContactInfo CryptoLegacy.Asset.UpdateContacts (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.ContactInfo)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.UpdateStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.CancelRequest ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.UpdateAsset (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.RemoveHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.ArchiveAsset ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.AddHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Asset.ServiceAgreement) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Asset.ContactInfo) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Asset.AssistanceRequest) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Asset.AssetRecord) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Asset.ServiceAgreement) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Asset.ContactInfo) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Asset.AssistanceRequest) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Asset.AssetRecord) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Asset.ServiceAgreement) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Asset.ContactInfo) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Asset.AssistanceRequest) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Asset.AssetRecord) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Asset.ServiceAgreement) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Asset.ContactInfo) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Asset.AssistanceRequest) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Asset.AssetRecord) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Asset.ServiceAgreement) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Asset.ContactInfo) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Asset.AssistanceRequest) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Asset.AssetRecord) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.ServiceAgreement CryptoLegacy.Asset.TriggerAssistance (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.ContactInfo CryptoLegacy.Asset.UpdateContacts (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.ContactInfo)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.UpdateStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.CancelRequest ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.UpdateAsset (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.RemoveHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.ArchiveAsset ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.AddHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Asset.ServiceAgreement) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Asset.ContactInfo) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Asset.AssistanceRequest) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Asset.AssetRecord) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.ServiceAgreement CryptoLegacy.Asset.TriggerAssistance (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.ContactInfo CryptoLegacy.Asset.UpdateContacts (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.ContactInfo)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.UpdateStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssistanceRequest)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssistanceRequest CryptoLegacy.Asset.CancelRequest ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.UpdateAsset (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.RemoveHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.ArchiveAsset ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.AddHeir (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Asset.AssetRecord)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Asset.ServiceAgreement) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Asset.ContactInfo) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Asset.AssistanceRequest) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Asset.AssetRecord) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Asset.ServiceAgreement) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Asset.ContactInfo) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Asset.AssistanceRequest) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Asset.AssetRecord) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Asset.ServiceAgreement) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Asset.ContactInfo) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Asset.AssistanceRequest) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Asset.AssetRecord) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "updatedAt" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "updatedAt" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "subscriptionTier" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "status" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "startDate" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "requestedAt" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "reason" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "primaryPhone" CryptoLegacy.Asset.ContactInfo CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "primaryEmail" CryptoLegacy.Asset.ContactInfo CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "platform" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "platform" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "platform" CryptoLegacy.Asset.AssistanceRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "notes" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newStatus" CryptoLegacy.Asset.UpdateStatus CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newPhone" CryptoLegacy.Asset.UpdateContacts CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newNotes" CryptoLegacy.Asset.UpdateAsset CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newHeir" CryptoLegacy.Asset.AddHeir CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newEmergencyContacts" CryptoLegacy.Asset.UpdateContacts ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text)))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newEmail" CryptoLegacy.Asset.UpdateContacts CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "newAssetDetails" CryptoLegacy.Asset.UpdateAsset CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "isActive" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "heirs" CryptoLegacy.Asset.AssetRecord ([] CurrentSdk.DA.Internal.LF.Party))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "heirToRemove" CryptoLegacy.Asset.RemoveHeir CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "endDate" CryptoLegacy.Asset.ServiceAgreement CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "emergencyContacts" CryptoLegacy.Asset.ContactInfo ([] ((((,,) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text) CurrentSdk.GHC.Types.Text)))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "createdAt" CryptoLegacy.Asset.ContactInfo CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "createdAt" CryptoLegacy.Asset.AssetRecord CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "assetType" CryptoLegacy.Asset.AssetRecord CryptoLegacy.Asset.AssetType)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "assetName" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "assetDetails" CryptoLegacy.Asset.AssetRecord CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.UpdateStatus) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.UpdateContacts) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.UpdateAsset) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.TriggerAssistance) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.ServiceAgreement) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.RemoveHeir) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.ContactInfo) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.CancelRequest) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.AssistanceRequest) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.AssetType) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.AssetRecord) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.ArchiveAsset) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Asset.AddHeir) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

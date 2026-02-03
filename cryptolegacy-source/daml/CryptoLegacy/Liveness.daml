@@ -1,0 +1,96 @@
+-- Copyright (c) 2026, Crypto Legacy
+-- SPDX-License-Identifier: Apache-2.0
+
+module CryptoLegacy.Liveness where
+
+import DA.Time (RelTime, addRelTime)
+
+-- | User status enumeration
+data UserStatus
+  = Active       -- ^ User is active (checked in recently)
+  | Suspicious   -- ^ User hasn't checked in for extended period
+  | Confirmed    -- ^ User confirmed deceased/incapacitated
+  deriving (Eq, Show)
+
+-- | User liveness contract - tracks user's alive status through periodic check-ins
+-- Signatory: Both user and platform (双签)
+-- Observer: None (only signatories can see)
+template UserLiveness
+  with
+    user : Party
+    platform : Party
+    lastActiveAt : Time
+    checkInInterval : RelTime  -- e.g., 30 days
+    missedCheckIns : Int       -- Number of consecutive missed check-ins
+    status : UserStatus
+    createdAt : Time
+  where
+    signatory user, platform
+    
+    ensure missedCheckIns >= 0
+
+    -- | User checks in to prove liveness
+    -- Resets missed check-ins counter and updates last active time
+    choice IAmAlive : ContractId UserLiveness
+      controller user
+      do
+        now <- getTime
+        create this with
+          lastActiveAt = now
+          missedCheckIns = 0
+          status = Active
+
+    -- | Platform marks user as suspicious after missed check-ins
+    -- Only callable if enough time has passed since last check-in
+    choice MarkSuspicious : ContractId UserLiveness
+      controller platform
+      do
+        now <- getTime
+        let expectedCheckIn = lastActiveAt `addRelTime` checkInInterval
+        assertMsg "Not enough time has passed since last check-in" (now > expectedCheckIn)
+        assertMsg "User already marked suspicious or confirmed" (status == Active)
+        create this with
+          missedCheckIns = missedCheckIns + 1
+          status = Suspicious
+
+    -- | Platform confirms user is deceased/incapacitated (after off-chain verification)
+    choice ConfirmIncapacitated : ContractId UserLiveness
+      controller platform
+      do
+        assertMsg "User must be in Suspicious status first" (status == Suspicious)
+        create this with
+          status = Confirmed
+
+    -- | User can reset suspicious status by checking in
+    choice ResetStatus : ContractId UserLiveness
+      controller user
+      do
+        now <- getTime
+        create this with
+          lastActiveAt = now
+          missedCheckIns = 0
+          status = Active
+
+-- | Factory contract for creating UserLiveness
+-- Platform creates this, user exercises to create their liveness tracking
+template LivenessFactory
+  with
+    platform : Party
+    defaultCheckInInterval : RelTime
+  where
+    signatory platform
+
+    nonconsuming choice CreateLiveness : ContractId UserLiveness
+      with
+        user : Party
+      controller user, platform
+      do
+        now <- getTime
+        create UserLiveness with
+          user
+          platform
+          lastActiveAt = now
+          checkInInterval = defaultCheckInInterval
+          missedCheckIns = 0
+          status = Active
+          createdAt = now

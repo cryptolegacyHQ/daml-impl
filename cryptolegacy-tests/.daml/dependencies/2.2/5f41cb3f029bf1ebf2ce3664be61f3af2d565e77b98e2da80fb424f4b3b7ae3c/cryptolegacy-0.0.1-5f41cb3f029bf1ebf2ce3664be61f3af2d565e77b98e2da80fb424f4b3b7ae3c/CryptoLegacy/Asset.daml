@@ -1,0 +1,159 @@
+-- Copyright (c) 2026, Crypto Legacy
+-- SPDX-License-Identifier: Apache-2.0
+
+module CryptoLegacy.Asset where
+
+-- | Asset type enumeration
+data AssetType
+  = Wallet           -- ^ On-chain wallet (address, chain info)
+  | Exchange         -- ^ Exchange account (UID, exchange name)
+  | DeFi             -- ^ DeFi position (protocol, chain, position info)
+  | PrivateKey       -- ^ Private key or seed phrase fragment
+  | Other            -- ^ Other asset type
+  deriving (Eq, Show)
+
+-- | Asset record - stores user's asset information
+-- PRIVACY: Only user and designated heirs can see this contract
+-- Platform is explicitly NOT an observer
+template AssetRecord
+  with
+    user : Party
+    heirs : [Party]          -- Emergency contacts / beneficiaries (as observers)
+    assetType : AssetType
+    assetName : Text         -- Human-readable name
+    assetDetails : Text      -- Encrypted or plain text details
+    notes : Text             -- Additional notes for heirs
+    createdAt : Time
+    updatedAt : Time
+  where
+    signatory user
+    observer heirs
+    
+    -- Ensure platform is never in heirs list would be enforced off-chain
+    -- as we don't have platform reference here by design
+
+    -- | Update asset information
+    choice UpdateAsset : ContractId AssetRecord
+      with
+        newAssetDetails : Text
+        newNotes : Text
+      controller user
+      do
+        now <- getTime
+        create this with
+          assetDetails = newAssetDetails
+          notes = newNotes
+          updatedAt = now
+
+    -- | Add a new heir/observer
+    choice AddHeir : ContractId AssetRecord
+      with
+        newHeir : Party
+      controller user
+      do
+        assertMsg "Heir already exists" (newHeir `notElem` heirs)
+        now <- getTime
+        create this with
+          heirs = newHeir :: heirs
+          updatedAt = now
+
+    -- | Remove an heir/observer
+    choice RemoveHeir : ContractId AssetRecord
+      with
+        heirToRemove : Party
+      controller user
+      do
+        assertMsg "Heir not found" (heirToRemove `elem` heirs)
+        now <- getTime
+        create this with
+          heirs = filter (/= heirToRemove) heirs
+          updatedAt = now
+
+    -- | Archive this asset record
+    choice ArchiveAsset : ()
+      controller user
+      do
+        pure ()
+
+
+-- | Contact information - platform visible for emergency contact purposes
+-- This is separate from AssetRecord to maintain asset privacy
+template ContactInfo
+  with
+    user : Party
+    platform : Party
+    primaryEmail : Text
+    primaryPhone : Text
+    emergencyContacts : [(Text, Text, Text)]  -- (name, phone, email)
+    createdAt : Time
+    updatedAt : Time
+  where
+    signatory user
+    observer platform
+
+    -- | Update contact information
+    choice UpdateContacts : ContractId ContactInfo
+      with
+        newEmail : Text
+        newPhone : Text
+        newEmergencyContacts : [(Text, Text, Text)]
+      controller user
+      do
+        now <- getTime
+        create this with
+          primaryEmail = newEmail
+          primaryPhone = newPhone
+          emergencyContacts = newEmergencyContacts
+          updatedAt = now
+
+
+-- | Service agreement between user and platform
+-- Represents the subscription and service terms
+template ServiceAgreement
+  with
+    user : Party
+    platform : Party
+    subscriptionTier : Text   -- e.g., "basic", "premium"
+    startDate : Time
+    endDate : Time
+    isActive : Bool
+  where
+    signatory user, platform
+
+    -- | Platform can trigger assistance process (creates a record)
+    choice TriggerAssistance : ContractId AssistanceRequest
+      controller platform
+      do
+        now <- getTime
+        create AssistanceRequest with
+          user
+          platform
+          requestedAt = now
+          reason = "Liveness check failed - user unresponsive"
+          status = "Pending"
+
+
+-- | Assistance request record
+template AssistanceRequest
+  with
+    user : Party
+    platform : Party
+    requestedAt : Time
+    reason : Text
+    status : Text  -- "Pending", "InProgress", "Completed", "Cancelled"
+  where
+    signatory platform
+    observer user
+
+    choice UpdateStatus : ContractId AssistanceRequest
+      with
+        newStatus : Text
+      controller platform
+      do
+        create this with
+          status = newStatus
+
+    choice CancelRequest : ()
+      controller user, platform
+      do
+        pure ()

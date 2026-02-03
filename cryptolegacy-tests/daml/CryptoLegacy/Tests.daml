@@ -1,0 +1,347 @@
+-- Copyright (c) 2026, Crypto Legacy
+-- SPDX-License-Identifier: Apache-2.0
+
+module CryptoLegacy.Tests where
+
+import Daml.Script
+import DA.Time (days, addRelTime)
+import DA.List (head)
+
+import CryptoLegacy.Liveness
+import CryptoLegacy.Asset
+
+-- | Test setup data
+data TestParties = TestParties with
+  platform : Party
+  user : Party
+  heir1 : Party
+  heir2 : Party
+
+-- | Setup test parties
+setupParties : Script TestParties
+setupParties = do
+  platform <- allocateParty "Platform"
+  user <- allocateParty "User"
+  heir1 <- allocateParty "Heir1"
+  heir2 <- allocateParty "Heir2"
+  pure TestParties with ..
+
+
+-- ============================================================================
+-- Liveness Tests
+-- ============================================================================
+
+-- | Test 1: User can check in and update lastActiveAt
+testCheckIn : Script ()
+testCheckIn = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  -- Create liveness contract (requires both user and platform)
+  livenessCid <- submit (actAs user <> actAs platform) $ createCmd UserLiveness with
+    user
+    platform
+    lastActiveAt = now
+    checkInInterval = days 30
+    missedCheckIns = 0
+    status = Active
+    createdAt = now
+  
+  -- Move time forward
+  setTime (addRelTime now (days 15))
+  
+  -- User checks in
+  newLivenessCid <- submit user $ exerciseCmd livenessCid IAmAlive
+  
+  -- Verify the contract was updated
+  Some liveness <- queryContractId user newLivenessCid
+  assertMsg "Missed check-ins should be 0" (liveness.missedCheckIns == 0)
+  assertMsg "Status should be Active" (liveness.status == Active)
+  
+  debug "✅ testCheckIn passed"
+
+
+-- | Test 2: Platform can mark user as suspicious after missed check-in
+testMarkSuspicious : Script ()
+testMarkSuspicious = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  livenessCid <- submit (actAs user <> actAs platform) $ createCmd UserLiveness with
+    user
+    platform
+    lastActiveAt = now
+    checkInInterval = days 30
+    missedCheckIns = 0
+    status = Active
+    createdAt = now
+  
+  -- Move time past check-in interval
+  setTime (addRelTime now (days 31))
+  
+  -- Platform marks as suspicious
+  suspiciousCid <- submit platform $ exerciseCmd livenessCid MarkSuspicious
+  
+  Some liveness <- queryContractId platform suspiciousCid
+  assertMsg "Status should be Suspicious" (liveness.status == Suspicious)
+  assertMsg "Missed check-ins should be 1" (liveness.missedCheckIns == 1)
+  
+  debug "✅ testMarkSuspicious passed"
+
+
+-- | Test 3: Platform cannot mark suspicious before interval passes
+testCannotMarkSuspiciousEarly : Script ()
+testCannotMarkSuspiciousEarly = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  livenessCid <- submit (actAs user <> actAs platform) $ createCmd UserLiveness with
+    user
+    platform
+    lastActiveAt = now
+    checkInInterval = days 30
+    missedCheckIns = 0
+    status = Active
+    createdAt = now
+  
+  -- Only move 10 days (not past interval)
+  setTime (addRelTime now (days 10))
+  
+  -- Platform tries to mark suspicious - should fail
+  submitMustFail platform $ exerciseCmd livenessCid MarkSuspicious
+  
+  debug "✅ testCannotMarkSuspiciousEarly passed"
+
+
+-- | Test 4: User can reset suspicious status
+testResetStatus : Script ()
+testResetStatus = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  -- Create already suspicious user
+  livenessCid <- submit (actAs user <> actAs platform) $ createCmd UserLiveness with
+    user
+    platform
+    lastActiveAt = now
+    checkInInterval = days 30
+    missedCheckIns = 2
+    status = Suspicious
+    createdAt = now
+  
+  setTime (addRelTime now (days 1))
+  
+  -- User resets status
+  resetCid <- submit user $ exerciseCmd livenessCid ResetStatus
+  
+  Some liveness <- queryContractId user resetCid
+  assertMsg "Status should be Active" (liveness.status == Active)
+  assertMsg "Missed check-ins should be 0" (liveness.missedCheckIns == 0)
+  
+  debug "✅ testResetStatus passed"
+
+
+-- ============================================================================
+-- Asset Privacy Tests
+-- ============================================================================
+
+-- | Test 5: Asset is visible to user and heirs, but NOT to platform
+testAssetPrivacy : Script ()
+testAssetPrivacy = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  -- User creates asset record with heir1 as observer
+  assetCid <- submit user $ createCmd AssetRecord with
+    user
+    heirs = [heir1]
+    assetType = Wallet
+    assetName = "My BTC Wallet"
+    assetDetails = "bc1q...xyz - 2.5 BTC"
+    notes = "Ledger Nano X, PIN: check safe deposit box"
+    createdAt = now
+    updatedAt = now
+  
+  -- User can see the asset
+  Some asset <- queryContractId user assetCid
+  assertMsg "User should see asset details" (asset.assetName == "My BTC Wallet")
+  
+  -- Heir1 can see the asset (is observer)
+  heir1Assets <- query @AssetRecord heir1
+  assertMsg "Heir1 should see 1 asset" (length heir1Assets == 1)
+  
+  -- Platform CANNOT see the asset (not signatory or observer)
+  platformAssets <- query @AssetRecord platform
+  assertMsg "Platform should NOT see any assets" (null platformAssets)
+  
+  debug "✅ testAssetPrivacy passed"
+
+
+-- | Test 6: Heir can see asset details
+testHeirCanSeeAsset : Script ()
+testHeirCanSeeAsset = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  _ <- submit user $ createCmd AssetRecord with
+    user
+    heirs = [heir1, heir2]
+    assetType = Exchange
+    assetName = "Binance Account"
+    assetDetails = "UID: 12345678"
+    notes = "2FA recovery codes in password manager"
+    createdAt = now
+    updatedAt = now
+  
+  -- Both heirs can see the asset
+  heir1Assets <- query @AssetRecord heir1
+  heir2Assets <- query @AssetRecord heir2
+  
+  assertMsg "Heir1 should see asset" (length heir1Assets == 1)
+  assertMsg "Heir2 should see asset" (length heir2Assets == 1)
+  
+  -- Verify details are visible to heir
+  let (_, asset) = head heir1Assets
+  assertMsg "Heir can see asset details" (asset.assetDetails == "UID: 12345678")
+  
+  debug "✅ testHeirCanSeeAsset passed"
+
+
+-- | Test 7: Add and remove heir
+testAddRemoveHeir : Script ()
+testAddRemoveHeir = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  -- Create asset with only heir1
+  assetCid <- submit user $ createCmd AssetRecord with
+    user
+    heirs = [heir1]
+    assetType = PrivateKey
+    assetName = "ETH Seed Phrase"
+    assetDetails = "word1 word2 ... word24"
+    notes = "Hardware wallet backup"
+    createdAt = now
+    updatedAt = now
+  
+  -- Heir2 cannot see initially
+  heir2AssetsBefore <- query @AssetRecord heir2
+  assertMsg "Heir2 should not see asset initially" (null heir2AssetsBefore)
+  
+  -- Add heir2
+  assetCid2 <- submit user $ exerciseCmd assetCid AddHeir with newHeir = heir2
+  
+  -- Now heir2 can see
+  heir2AssetsAfter <- query @AssetRecord heir2
+  assertMsg "Heir2 should see asset after being added" (length heir2AssetsAfter == 1)
+  
+  -- Remove heir1
+  _ <- submit user $ exerciseCmd assetCid2 RemoveHeir with heirToRemove = heir1
+  
+  -- Heir1 can no longer see
+  heir1AssetsAfter <- query @AssetRecord heir1
+  assertMsg "Heir1 should not see asset after removal" (null heir1AssetsAfter)
+  
+  debug "✅ testAddRemoveHeir passed"
+
+
+-- ============================================================================
+-- Contact Info Tests
+-- ============================================================================
+
+-- | Test 8: Platform can see contact info but not assets
+testContactInfoVisibility : Script ()
+testContactInfoVisibility = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  
+  -- User creates contact info (platform is observer)
+  _ <- submit user $ createCmd ContactInfo with
+    user
+    platform
+    primaryEmail = "user@example.com"
+    primaryPhone = "+1234567890"
+    emergencyContacts = [("Wife", "+1987654321", "wife@example.com")]
+    createdAt = now
+    updatedAt = now
+  
+  -- User creates asset (platform is NOT observer)
+  _ <- submit user $ createCmd AssetRecord with
+    user
+    heirs = [heir1]
+    assetType = Wallet
+    assetName = "Secret Wallet"
+    assetDetails = "Very secret details"
+    notes = "Top secret"
+    createdAt = now
+    updatedAt = now
+  
+  -- Platform can see contact info
+  platformContacts <- query @ContactInfo platform
+  assertMsg "Platform should see contact info" (length platformContacts == 1)
+  
+  -- Platform CANNOT see assets
+  platformAssets <- query @AssetRecord platform
+  assertMsg "Platform should NOT see assets" (null platformAssets)
+  
+  debug "✅ testContactInfoVisibility passed"
+
+
+-- ============================================================================
+-- Service Agreement Tests
+-- ============================================================================
+
+-- | Test 9: Service agreement and assistance request
+testServiceAgreement : Script ()
+testServiceAgreement = script do
+  TestParties{..} <- setupParties
+  now <- getTime
+  let endDate = addRelTime now (days 365)
+  
+  -- Create service agreement (both sign)
+  agreementCid <- submit (actAs user <> actAs platform) $ createCmd ServiceAgreement with
+    user
+    platform
+    subscriptionTier = "premium"
+    startDate = now
+    endDate
+    isActive = True
+  
+  -- Platform triggers assistance
+  assistanceCid <- submit platform $ exerciseCmd agreementCid TriggerAssistance
+  
+  Some assistance <- queryContractId platform assistanceCid
+  assertMsg "Assistance status should be Pending" (assistance.status == "Pending")
+  
+  -- Update status
+  assistanceCid2 <- submit platform $ exerciseCmd assistanceCid UpdateStatus with newStatus = "InProgress"
+  
+  Some assistance2 <- queryContractId platform assistanceCid2
+  assertMsg "Assistance status should be InProgress" (assistance2.status == "InProgress")
+  
+  debug "✅ testServiceAgreement passed"
+
+
+-- ============================================================================
+-- Run All Tests
+-- ============================================================================
+
+-- | Run all tests
+runAllTests : Script ()
+runAllTests = do
+  -- Liveness tests
+  testCheckIn
+  testMarkSuspicious
+  testCannotMarkSuspiciousEarly
+  testResetStatus
+  
+  -- Asset privacy tests
+  testAssetPrivacy
+  testHeirCanSeeAsset
+  testAddRemoveHeir
+  
+  -- Contact and service tests
+  testContactInfoVisibility
+  testServiceAgreement
+  
+  debug "🎉 All 9 tests passed!"

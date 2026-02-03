@@ -1,0 +1,463 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module CryptoLegacy.Liveness (
+        type CryptoLegacy.Liveness.UserStatus(CryptoLegacy.Liveness.Active,
+                                              CryptoLegacy.Liveness.Suspicious,
+                                              CryptoLegacy.Liveness.Confirmed),
+        type CryptoLegacy.Liveness.UserLiveness(CryptoLegacy.Liveness.UserLiveness,
+                                                checkInInterval, createdAt, lastActiveAt,
+                                                missedCheckIns, platform, status, user),
+        type CryptoLegacy.Liveness.IAmAlive(CryptoLegacy.Liveness.IAmAlive),
+        type CryptoLegacy.Liveness.MarkSuspicious(CryptoLegacy.Liveness.MarkSuspicious),
+        type CryptoLegacy.Liveness.ConfirmIncapacitated(CryptoLegacy.Liveness.ConfirmIncapacitated),
+        type CryptoLegacy.Liveness.ResetStatus(CryptoLegacy.Liveness.ResetStatus),
+        type CryptoLegacy.Liveness.LivenessFactory(CryptoLegacy.Liveness.LivenessFactory,
+                                                   defaultCheckInInterval, platform),
+        type CryptoLegacy.Liveness.CreateLiveness(CryptoLegacy.Liveness.CreateLiveness,
+                                                  user)
+    ) where
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Exception
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Fail
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Interface.AnyView
+    ()
+import CurrentSdk.DA.Internal.LF
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Prelude
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record
+import CurrentSdk.DA.Internal.Template
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions
+    ()
+import Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Time
+    ()
+import CurrentSdk.DA.Time.Types
+import CurrentSdk.Data.String
+import Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes
+import CurrentSdk.GHC.Err
+import Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show
+import CurrentSdk.GHC.Types
+data CreateLiveness
+  = CreateLiveness {user :: CurrentSdk.DA.Internal.LF.Party}
+data CurrentSdk.GHC.Types.DamlTemplate => LivenessFactory
+  = LivenessFactory {platform :: CurrentSdk.DA.Internal.LF.Party,
+                     defaultCheckInInterval :: CurrentSdk.DA.Time.Types.RelTime}
+data ResetStatus = ResetStatus {}
+data ConfirmIncapacitated = ConfirmIncapacitated {}
+data MarkSuspicious = MarkSuspicious {}
+data IAmAlive = IAmAlive {}
+data CurrentSdk.GHC.Types.DamlTemplate => UserLiveness
+  = UserLiveness {user :: CurrentSdk.DA.Internal.LF.Party,
+                  platform :: CurrentSdk.DA.Internal.LF.Party,
+                  lastActiveAt :: CurrentSdk.DA.Internal.LF.Time,
+                  checkInInterval :: CurrentSdk.DA.Time.Types.RelTime,
+                  missedCheckIns :: CurrentSdk.GHC.Types.Int,
+                  status :: CryptoLegacy.Liveness.UserStatus,
+                  createdAt :: CurrentSdk.DA.Internal.LF.Time}
+data UserStatus = Active | Suspicious | Confirmed
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.UserStatus) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.UserLiveness) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.ResetStatus) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.MarkSuspicious) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.LivenessFactory) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.IAmAlive) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.CreateLiveness) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Show.Show CryptoLegacy.Liveness.ConfirmIncapacitated) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "user" CryptoLegacy.Liveness.CreateLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "status" CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.UserStatus)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "platform" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "platform" CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "missedCheckIns" CryptoLegacy.Liveness.UserLiveness CurrentSdk.GHC.Types.Int)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "lastActiveAt" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "defaultCheckInInterval" CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Time.Types.RelTime)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "createdAt" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.SetField "checkInInterval" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Time.Types.RelTime)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Liveness.UserLiveness) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyTemplate CryptoLegacy.Liveness.LivenessFactory) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ResetStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.MarkSuspicious (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.IAmAlive (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ConfirmIncapacitated (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.LivenessFactory CryptoLegacy.Liveness.CreateLiveness (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasToAnyChoice CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Liveness.UserLiveness) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasTemplateTypeRep CryptoLegacy.Liveness.LivenessFactory) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Liveness.UserLiveness) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasSignatory CryptoLegacy.Liveness.LivenessFactory) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Liveness.UserLiveness) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasObserver CryptoLegacy.Liveness.LivenessFactory) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Liveness.UserLiveness) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Desugar.HasIsInterfaceType CryptoLegacy.Liveness.LivenessFactory) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Liveness.UserLiveness) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyTemplate CryptoLegacy.Liveness.LivenessFactory) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ResetStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.MarkSuspicious (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.IAmAlive (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ConfirmIncapacitated (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.LivenessFactory CryptoLegacy.Liveness.CreateLiveness (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFromAnyChoice CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Liveness.UserLiveness) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasFetch CryptoLegacy.Liveness.LivenessFactory) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ResetStatus (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.MarkSuspicious (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.IAmAlive (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.ConfirmIncapacitated (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.LivenessFactory CryptoLegacy.Liveness.CreateLiveness (CurrentSdk.DA.Internal.LF.ContractId CryptoLegacy.Liveness.UserLiveness)) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasExercise CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Liveness.UserLiveness) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasEnsure CryptoLegacy.Liveness.LivenessFactory) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Liveness.UserLiveness) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasCreate CryptoLegacy.Liveness.LivenessFactory) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Liveness.UserLiveness) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Template.Functions.HasArchive CryptoLegacy.Liveness.LivenessFactory) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "user" CryptoLegacy.Liveness.CreateLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "status" CryptoLegacy.Liveness.UserLiveness CryptoLegacy.Liveness.UserStatus)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "platform" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "platform" CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "missedCheckIns" CryptoLegacy.Liveness.UserLiveness CurrentSdk.GHC.Types.Int)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "lastActiveAt" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "defaultCheckInInterval" CryptoLegacy.Liveness.LivenessFactory CurrentSdk.DA.Time.Types.RelTime)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "createdAt" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_08e57d514689e8f95f397581e060d426957a44f3dd21f82872892d6c3a117f3f.DA.Internal.Record.GetField "checkInInterval" CryptoLegacy.Liveness.UserLiveness CurrentSdk.DA.Time.Types.RelTime)
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.UserStatus) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.UserLiveness) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.ResetStatus) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.MarkSuspicious) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.LivenessFactory) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.IAmAlive) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.CreateLiveness) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_590736e6f7bc01492007ecb27f3fe75995c19fbd3d41b384aada69619fd4f76c.GHC.Classes.Eq CryptoLegacy.Liveness.ConfirmIncapacitated) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

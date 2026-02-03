@@ -1,0 +1,3 @@
+packages:
+  - ./cryptolegacy-source
+  - ./cryptolegacy-tests
